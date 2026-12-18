@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Lesson presentations{% endblock %}
+
+{% block content %}
+<main class="mx-auto max-w-xl space-y-6 p-8">
+  <h1 class="text-2xl font-semibold">Lesson presentations</h1>
+  <p class="text-sm">Upload photos of a lesson from your book and a PowerPoint template. You get a new presentation in the template's design, with only the text, tasks, and examples from your photos.</p>
+  <p class="text-sm">{{ limit - used }} of {{ limit }} presentations left.{% if not user %} <a href="/sign-up" class="link">Sign up</a> for {{ user_limit }}.{% endif %}</p>
+
+  {% if error %}<div role="alert" class="alert alert-error">{{ error }}</div>{% endif %}
+
+  {% if used < limit %}
+  <form method="post" action="/presentations" enctype="multipart/form-data" hx-boost="false"
+        x-data="{ busy: false }" @submit="busy = true"
+        class="card bg-base-100 shadow">
+    <div class="card-body space-y-4">
+      <label class="fieldset w-full">
+        <span class="label">Lesson photos (1 to 8, JPEG, PNG, or WebP)</span>
+        <input type="file" name="images" multiple required accept="image/jpeg,image/png,image/webp" class="file-input w-full">
+      </label>
+      <label class="fieldset w-full">
+        <span class="label">Template (.pptx)</span>
+        <input type="file" name="template" required accept=".pptx" class="file-input w-full">
+      </label>
+      <label class="fieldset w-full">
+        <span class="label">Instructions (optional)</span>
+        <textarea name="instructions" maxlength="500" rows="3" class="textarea w-full"
+                  placeholder="For example: 8 slides, one per exercise">{{ instructions }}</textarea>
+      </label>
+      <button type="submit" class="btn btn-primary w-full" :disabled="busy">
+        <span x-text="busy ? 'Making your presentation… this can take a minute' : 'Make presentation'"></span>
+      </button>
+    </div>
+  </form>
+  {% else %}
+  <div role="alert" class="alert">You have no presentations left to make.</div>
+  {% endif %}
+
+  <section class="space-y-3">
+    <h2 class="text-lg font-semibold">Your presentations</h2>
+    {% for presentation in presentations %}
+    <div class="card card-compact bg-base-100 shadow">
+      <div class="card-body flex-row items-center justify-between gap-4">
+        <div>
+          <p class="font-medium">{{ presentation.title }}</p>
+          <p class="text-sm opacity-70">{{ presentation.created_at.strftime("%d %b %Y, %H:%M") }}</p>
+        </div>
+        <a href="/presentations/{{ presentation.id }}/download" hx-boost="false" class="btn btn-sm btn-primary">Download</a>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-sm opacity-70">No presentations yet.</p>
+    {% endfor %}
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<main class="mx-auto max-w-xl space-y-4 p-8">
+  <h1 class="text-2xl font-semibold">Service</h1>
+  <button hx-get="/partials/time" hx-target="#time"
+          class="btn btn-primary">
+    Load server time
+  </button>
+  <div id="time"></div>
+  <a href="/presentations" class="btn btn-outline">Lesson presentations</a> {# module:presentations #}
+</main>
+{% endblock %}

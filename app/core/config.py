@@ -1,0 +1,30 @@
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+APP_DIR = Path(__file__).resolve().parents[1]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    database_url: str
+    # Module settings: one field per line, tagged `# module:<name>`.
+    auth_jwt_secret: str  # module:auth
+    auth_public_url: str  # module:auth
+    auth_access_minutes: int = 15  # module:auth
+    auth_refresh_days: int = 30  # module:auth
+    auth_session_days: int = 14  # module:auth
+    auth_cookie_secure: bool = True  # module:auth
+    github_client_id: str | None = None  # module:auth
+    github_client_secret: str | None = None  # module:auth
+    google_client_id: str | None = None  # module:auth
+    google_client_secret: str | None = None  # module:auth
+    llm_base_url: str  # module:presentations
+    llm_api_key: str  # module:presentations
+    llm_model: str = "gemini-2.5-flash"  # module:presentations
+    presentations_anonymous_limit: int = 3  # module:presentations
+    presentations_user_limit: int = 10  # module:presentations
+
+
+settings = Settings()
