@@ -7,11 +7,10 @@ from fastapi.testclient import TestClient
 from httpx import Response
 from PIL import Image
 from pptx import Presentation as load_deck
-from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.main import app
-from app.modules.auth import service as auth_service
+from app.modules.auth import mail
 from app.modules.presentations import llm
 from app.modules.presentations.deck import Deck, DeckSlide
 from app.modules.presentations.llm import GenerationError, RefusedError
@@ -158,14 +157,23 @@ def test_a_file_that_is_not_a_deck_is_rejected_before_the_model_runs(
 
 def test_signed_in_user_has_their_own_limit(
     client: TestClient,
-    db: Session,
     fake_llm: list[dict[str, object]],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(settings, "presentations_anonymous_limit", 1)
+    sent: list[str] = []
+    monkeypatch.setattr(mail, "send_email", lambda to, subject, body: sent.append(body))
     assert post(client).status_code == 303
     assert post(client).status_code == 403
-    auth_service.sign_up(db, "ada@example.com", "hunter22", "Ada")
+    client.post(
+        "/api/auth/signup", json={"email": "ada@example.com", "password": "hunter22"}
+    )
+    code = re.search(r"\b(\d{6})\b", sent[-1])
+    assert code is not None
+    client.post(
+        "/api/auth/verify-email",
+        json={"email": "ada@example.com", "code": code.group(1)},
+    )
     client.post("/sign-in", data={"email": "ada@example.com", "password": "hunter22"})
 
     response = post(client)

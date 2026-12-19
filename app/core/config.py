@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     github_client_secret: str | None = None  # module:auth
     google_client_id: str | None = None  # module:auth
     google_client_secret: str | None = None  # module:auth
+    smtp_host: str | None = None  # module:auth
+    smtp_port: int = 25  # module:auth
+    smtp_from: str | None = None  # module:auth
+    telegram_bot_token: str | None = None  # module:auth
+    telegram_bot_username: str | None = None  # module:auth
     llm_base_url: str  # module:presentations
     llm_api_key: str  # module:presentations
     llm_model: str = "gemini-2.5-flash"  # module:presentations
